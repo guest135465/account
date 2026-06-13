@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>アカウント作成</title>
+    <!-- Google Fontsから「かわったフォント（DotGothic16）」を読み込み -->
+    <link href="https://googleapis.com" rel="stylesheet">
+    <!-- Font AwesomeからInstagramのアイコンを読み込み -->
+    <link rel="stylesheet" href="https://cloudflare.com">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body, html {
+            width: 100%;
+            height: 100%;
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f5f5f7;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            transition: background-color 1s ease;
+        }
+        .container {
+            width: 100%;
+            max-width: 400px;
+            height: 100%;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+        }
+        /* 共通ボタンスタイル */
+        button {
+            width: 80%;
+            padding: 12px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 8px;
+            background-color: #007aff;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        button:active {
+            background-color: #0056b3;
+        }
+        /* ステージごとの制御 */
+        .screen {
+            display: none;
+            width: 100%;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        .screen.active {
+            display: flex;
+        }
+        /* 最初（ステージ1）のスタイル */
+        .special-font {
+            font-family: 'DotGothic16', sans-serif;
+            font-size: 26px;
+            margin-bottom: 30px;
+            color: #333;
+        }
+        /* 入力画面（ステージ2）のスタイル */
+        .input-group {
+            width: 80%;
+            margin-bottom: 15px;
+            text-align: left;
+        }
+        .input-group label {
+            display: block;
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+        /* エラー画面（ステージ4）のスタイル */
+        .warning-text {
+            color: #ff3b30;
+            font-weight: bold;
+            font-size: 20px;
+            margin-bottom: 15px;
+        }
+        .notice-text {
+            color: #333;
+            font-size: 16px;
+            margin-bottom: 30px;
+        }
+        /* 最終ホラー演出（ステージ5）のスタイル */
+        #pc-limit-text {
+            font-family: monospace;
+            font-size: 36px;
+            color: #ff3b30;
+            font-weight: bold;
+            white-space: nowrap;
+            border-right: 3px solid #ff3b30;
+            letter-spacing: 5px;
+        }
+        @keyframes blink {
+            50% { border-color: transparent; }
+        }
+        .typing {
+            animation: blink 0.5s step-end infinite alternate;
+        }
+        /* Instagramアイコン */
+        .insta-icon {
+            font-size: 80px;
+            color: #e1306c;
+            opacity: 0;
+            transform: scale(0.5);
+            transition: all 1s ease;
+        }
+        .insta-icon.show {
+            opacity: 1;
+            transform: scale(1);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 音声素材の定義（AudioオプジェクトとしてJSで制御） -->
+    <!-- PCタイピング音 -->
+    <audio id="sound-typing" src="https://mixkit.co" preload="auto"></audio>
+    <!-- 子供の笑い声（フリー音源へのリンク） -->
+    <audio id="sound-laugh" src="https://mixkit.co" preload="auto"></audio>
+
+    <div class="container">
+        
+        <!-- 最初：タイトル画面 -->
+        <div id="screen-1" class="screen active">
+            <h1 class="special-font">アカウントを作成してください。</h1>
+            <button onclick="nextScreen(2)">はい</button>
+            <button onclick="nextScreen(2)">YES</button>
+        </div>
+
+        <!-- 2番目：入力画面 -->
+        <div id="screen-2" class="screen">
+            <div class="input-group">
+                <label>名前</label>
+                <input type="text" id="input-name" placeholder="例：山田太郎">
+            </div>
+            <div class="input-group">
+                <label>年齢</label>
+                <input type="number" id="input-age" placeholder="例：20">
+            </div>
+            <div class="input-group">
+                <label>月</label>
+                <input type="number" id="input-month" placeholder="例：12" min="1" max="12">
+            </div>
+            <div class="input-group">
+                <label>日</label>
+                <input type="number" id="input-day" placeholder="例：1" min="1" max="31">
+            </div>
+            <button onclick="nextScreen(3)">次へ</button>
+        </div>
+
+        <!-- 3番目：最終確認 -->
+        <div id="screen-3" class="screen">
+            <h2 style="margin-bottom: 30px;">最終確認しますか？</h2>
+            <button onclick="nextScreen(4)">はい</button>
+        </div>
+
+        <!-- 4番目：エラー警告画面（はいを押し続ける画面） -->
+        <div id="screen-4" class="screen">
+            <p class="warning-text">＊⚠️このアカウントは作成できません！</p>
+            <p class="notice-text">注意: PC版からじゃないとできません。</p>
+            <button onclick="triggerHorror演出()">はい</button>
+        </div>
+
+        <!-- 5番目：ラスト演出用（真っ黒な画面） -->
+        <div id="screen-5" class="screen">
+            <div id="pc-limit-text" class="typing"></div>
+            <i id="insta" class="fa-brands fa-instagram insta-icon"></i>
+        </div>
+
+    </div>
+
+    <script>
+        // 画面切り替えの基本関数
+        function nextScreen(screenNum) {
+            // 全ての画面を非表示に
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            // 指定した画面を表示
+            document.getElementById(`screen-${screenNum}`).classList.add('active');
+        }
+
+        // ラストの特殊演出
+        function triggerHorror演出() {
+            // 1. 背景を真っ黒にして文字を消す
+            document.body.style.backgroundColor = '#000000';
+            nextScreen(5);
+
+            // 2. タイピング音と共に「PC限定」と徐々に入力
+            const textContainer = document.getElementById('pc-limit-text');
+            const soundTyping = document.getElementById('sound-typing');
+            const targetText = "PC限定";
+            let index = 0;
+
+            // スマホのブラウザ制限対策で一度音声を再生（無音対策）
+            soundTyping.play().catch(e => console.log("Audio play prevented: ", e));
+
+            setTimeout(() => {
+                const typingInterval = setInterval(() => {
+                    if (index < targetText.length) {
+                        textContainer.textContent += targetText.charAt(index);
+                        // 文字が出るたびにタイピング音を鳴らす
+                        soundTyping.currentTime = 0;
+                        soundTyping.play().catch(e => {});
+                        index++;
+                    } else {
+                        clearInterval(typingInterval);
+                        textContainer.classList.remove('typing'); // カーソル点滅を消す
+                        textContainer.style.borderRight = "none";
+                        
+                        // 次の演出へ移行（数秒後＝ここではデモ用に3秒後、実運用時はお好みに変更可能）
+                        triggerNextPhase();
+                    }
+                }, 400); // 0.4秒間隔でタイピング
+            }, 1000); // 暗転の1秒後にタイピング開始
+        }
+
+        function triggerNextPhase() {
+            // 3. 謎の女性・子供の笑い声が入る（数秒後）
+            setTimeout(() => {
+                const soundLaugh = document.getElementById('sound-laugh');
+                soundLaugh.play().catch(e => console.log("Audio play prevented: ", e));
+
+                // 4. 数秒後、文字が消えてInstagramのアイコンが表示される
+                setTimeout(() => {
+                    document.getElementById('pc-limit-text').style.display = 'none';
+                    const instaIcon = document.getElementById('insta');
+                    instaIcon.classList.add('show');
+                }, 3000); // 笑い声の3秒後にInstagramアイコン表示
+
+            }, 2000); // タイピング完了の20秒（デモとして2秒に調整）後に笑い声
+        }
+    </script>
+</body>
+</html>
